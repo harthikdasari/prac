@@ -1,0 +1,152 @@
+import java.util.ArrayList;
+
+// =================== ABSTRACT BASE CLASS ===================
+class BankAccount {
+
+    private String accountNumber;
+    private String accountHolderName;
+    private double balance;
+
+    public BankAccount(String accountNumber, String accountHolderName) {
+        this.accountNumber = accountNumber;
+        this.accountHolderName = accountHolderName;
+        this.balance = 0.0;
+    }
+
+    public String getAccountNumber() {
+        return accountNumber;
+    }
+
+    public String getAccountHolderName() {
+        return accountHolderName;
+    }
+
+    public double getBalance() {
+        return balance;
+    }
+
+    protected void setBalance(double balance) {
+        this.balance = balance;
+    }
+
+    public void deposit(double amount) {
+        if (amount <= 0) {
+            System.out.println("Deposit must be positive.");
+            return;
+        }
+        balance += amount;
+        System.out.println("Deposited $" + amount);
+    }
+
+    public void withdraw(double amount) {
+        if (amount <= 0) {
+            System.out.println("Withdrawal must be positive.");
+            return;
+        }
+        if (amount > balance) {
+            System.out.println("Insufficient balance.");
+            return;
+        }
+        balance -= amount;
+        System.out.println("Withdrawn $" + amount);
+    }
+
+    public String getAccountDetails();
+}
+
+// =================== SAVINGS ACCOUNT ===================
+class SavingsAccount extends BankAccount {
+
+    private double interestRate;
+
+    public SavingsAccount(String accNo, String name, double interestRate) {
+        super(accNo, name);
+        this.interestRate = interestRate;
+    }
+
+    public void applyInterest() {
+        double interest = getBalance() * interestRate;
+        setBalance(getBalance() + interest);
+        System.out.println("Interest added: $" + interest);
+    }
+
+    @Override
+    public String getAccountDetails() {
+        return "Savings Account #" + getAccountNumber() +
+               ", Balance: $" + String.format("%.2f", getBalance()) +
+               ", Rate: " + (interestRate * 100) + "%";
+    }
+}
+
+// =================== CHECKING ACCOUNT ===================
+class CheckingAccount extends BankAccount {
+
+    private double overdraftLimit;
+
+    public CheckingAccount(String accNo, String name, double overdraftLimit) {
+        super(accNo, name);
+        this.overdraftLimit = overdraftLimit;
+    }
+
+    @Override
+    public void withdraw(double amount) {
+        if (amount <= 0) {
+            System.out.println("Withdrawal must be positive.");
+            return;
+        }
+
+        double newBalance = getBalance() - amount;
+
+        if (newBalance < -overdraftLimit) {
+            System.out.println("Overdraft limit exceeded!");
+            return;
+        }
+
+        setBalance(newBalance);
+        if (newBalance < 0) {
+            System.out.println("Overdraft used. Balance: $" + newBalance);
+        } else {
+            System.out.println("Withdrawn $" + amount);
+        }
+    }
+
+    @Override
+    public String getAccountDetails() {
+        return "Checking Account #" + getAccountNumber() +
+               ", Balance: $" + String.format("%.2f", getBalance()) +
+               ", Limit: $" + overdraftLimit;
+    }
+}
+
+// =================== MAIN CLASS ===================
+public class BankManager {
+
+    public static void main(String[] args) {
+
+        ArrayList<BankAccount> accounts = new ArrayList<>();
+
+        BankAccount savings = new SavingsAccount("12345", "Uday", 0.02);
+        BankAccount checking = new CheckingAccount("67890", "Harthik", 500);
+
+        accounts.add(savings);
+        accounts.add(checking);
+
+        System.out.println("---- Initial Details ----");
+        for (BankAccount acc : accounts) {
+            System.out.println(acc.getAccountDetails());
+        }
+
+        System.out.println("\n---- Transactions ----");
+        savings.deposit(200);
+        checking.withdraw(100);
+
+        if (savings instanceof SavingsAccount) {
+            ((SavingsAccount) savings).applyInterest();
+        }
+
+        System.out.println("\n---- Final Details ----");
+        for (BankAccount acc : accounts) {
+            System.out.println(acc.getAccountDetails());
+        }
+    }
+}
